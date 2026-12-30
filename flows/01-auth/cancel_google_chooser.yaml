@@ -1,0 +1,32 @@
+appId: com.intcore.walakelma
+name: "UAU-001 - Back on the Google chooser keeps the user on sign-in, next try works"
+tags:
+  - regression
+  - auth
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- runFlow: ../../subflows/navigation/open_my_account.yaml
+- scrollUntilVisible:
+    element: ${output.t.logout}
+- tapOn: ${output.t.logout}
+# a confirmation may follow, with a second "تسجيل الخروج" button
+- runFlow:
+    when:
+      visible: { text: "${output.t.logout}", index: 1 }
+    commands:
+      - tapOn: { text: "${output.t.logout}", index: 1 }
+- extendedWaitUntil:
+    visible: ${output.t.google}
+    timeout: 15000
+
+- tapOn: ${output.t.google}
+- extendedWaitUntil:
+    visible: ${output.cfg.googleAccount}
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: ${output.t.google}
+    timeout: 10000
+- assertNotVisible: ${output.t.balance}
+- runFlow: ../../subflows/auth/sign_in_google.yaml

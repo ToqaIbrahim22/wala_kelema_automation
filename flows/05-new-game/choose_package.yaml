@@ -1,0 +1,20 @@
+
+appId: com.intcore.walakelma
+name: "NGM-001 - New game lists my packages; picking one opens step 2"
+tags:
+  - smoke
+  - new-game
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- tapOn: ${output.t.newGame}
+- runFlow:
+    when: { visible: "${output.t.unfinishedGame}" }
+    commands:
+      - tapOn: ${output.t.startNewGame}
+
+- extendedWaitUntil: { visible: "${output.t.packageRow}", timeout: 10000 }
+- assertVisible: ${output.t.step1Title}
+- tapOn: { text: "${output.t.packageRow}", index: 0 }
+- extendedWaitUntil: { visible: "${output.t.categoriesTitle}", timeout: 10000 }
+- runFlow: ../../subflows/navigation/go_home.yaml

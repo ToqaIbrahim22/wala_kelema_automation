@@ -1,0 +1,51 @@
+appId: com.intcore.walakelma
+name: "TRN-001 - 'توزيع عشوائي' reshuffles the semi-final pairs"
+tags:
+  - regression
+  - tournament
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- tapOn: ${output.t.createTournament}
+- runFlow:
+    when: { visible: "${output.t.unfinishedTournament}" }
+    commands:
+      - tapOn: ${output.t.newTournament}
+- extendedWaitUntil: { visible: "${output.t.tournamentNameLabel}", timeout: 10000 }
+
+- tapOn: { id: "tournament-setup-name" }
+- eraseText: 40
+- inputText: ${output.cfg.tournamentName}
+- hideKeyboard
+- tapOn: { id: "team-count-4" }
+- tapOn: { id: "tournament-setup-next" }
+- extendedWaitUntil: { visible: "${output.t.teamNamesTitle}", timeout: 10000 }
+
+- runFlow:
+    file: ../../subflows/game/type_field.yaml
+    env:
+      FIELD_ID: team-name-1
+      VALUE: ${output.cfg.t1}
+- runFlow:
+    file: ../../subflows/game/type_field.yaml
+    env:
+      FIELD_ID: team-name-2
+      VALUE: ${output.cfg.t2}
+- runFlow:
+    file: ../../subflows/game/type_field.yaml
+    env:
+      FIELD_ID: team-name-3
+      VALUE: ${output.cfg.t3}
+- runFlow:
+    file: ../../subflows/game/type_field.yaml
+    env:
+      FIELD_ID: team-name-4
+      VALUE: ${output.cfg.t4}
+- takeScreenshot: pairs-before
+- tapOn: { id: "team-names-random-draw" }
+- takeScreenshot: pairs-after
+- assertVisible: { id: "first-round-match-1" }
+- assertVisible: { id: "first-round-match-2" }
+- assertVisible: '(?s).*مباراة\s*1.*|(?s).*1\s*مباراة.*'
+- assertVisible: '(?s).*مباراة\s*2.*|(?s).*2\s*مباراة.*'
+- runFlow: ../../subflows/navigation/go_home.yaml

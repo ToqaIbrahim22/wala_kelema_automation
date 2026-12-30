@@ -1,0 +1,35 @@
+# Uses output.cfg.newName (common/config.js).
+# Restoring an Arabic original name relies on Maestro typing Arabic - see README "Arabic typing".
+appId: com.intcore.walakelma
+name: "UAU-004 - Edit my name, see it on the card, then restore it"
+tags:
+  - regression
+  - account
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/navigation/open_my_account.yaml
+
+- tapOn: ${output.t.edit}
+- extendedWaitUntil: { visible: "${output.t.welcome}", timeout: 10000 }
+- copyTextFrom:
+    below: ${output.t.nameLabel}
+- evalScript: ${output.originalName = maestro.copiedText}
+- tapOn:
+    below: ${output.t.nameLabel}
+- eraseText: 60
+- inputText: ${output.cfg.newName}
+- hideKeyboard
+- tapOn: ${output.t.save}
+- assertVisible: ${output.t.nameSaved + '|' + output.t.myAccount}
+- extendedWaitUntil: { visible: "${output.t.myAccount}", timeout: 10000 }
+- assertVisible: ${output.cfg.newName}
+# restore
+- tapOn: ${output.t.edit}
+- tapOn:
+    below: ${output.t.nameLabel}
+- eraseText: 60
+- inputText: ${output.originalName}
+- hideKeyboard
+- tapOn: ${output.t.save}
+- extendedWaitUntil: { visible: "${output.t.myAccount}", timeout: 10000 }
+- runFlow: ../../subflows/navigation/go_home.yaml

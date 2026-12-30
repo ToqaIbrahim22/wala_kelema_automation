@@ -1,0 +1,18 @@
+# Needs hintsPerTeam: 3 in common/config.js so team 1 gets Extra time (see subflows/game/pick_hints.yaml).
+appId: com.intcore.walakelma
+name: "HNT-005 - Extra time adds 20 s during the countdown, not on the QR screen"
+tags:
+  - regression
+  - hints
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/game/start_new_game.yaml
+
+- runFlow: { file: ../../subflows/game/open_tile.yaml, env: { VALUE: "200" } }
+- assertVisible: { text: "${output.t.hintExtraTime}", enabled: false }
+- runFlow: ../../subflows/game/start_countdown.yaml
+- tapOn: ${output.t.hintExtraTime}
+- takeScreenshot: countdown-after-extra-time
+- assertVisible: { text: "${output.t.hintExtraTime}", enabled: false }
+- runFlow: { file: ../../subflows/game/reveal_and_award.yaml, env: { AWARD: "${output.cfg.team1}" } }
+- runFlow: ../../subflows/game/leave_game.yaml

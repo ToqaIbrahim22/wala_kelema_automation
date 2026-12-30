@@ -1,0 +1,11 @@
+# Home -> My account.
+# TODO(calibrate): the account icon has no text label. This taps its position (top corner, RTL layout).
+# Replace with  tapOn: { id: "..." }  or its content-desc once the developers add one.
+appId: com.intcore.walakelma
+---
+- assertVisible: ${output.t.balance}
+- tapOn:
+    point: "91%,10%"
+- extendedWaitUntil:
+    visible: ${output.t.myAccount}
+    timeout: 10000

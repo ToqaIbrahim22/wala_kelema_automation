@@ -1,0 +1,71 @@
+
+appId: com.intcore.walakelma
+---
+- tapOn: ${output.t.createTournament}
+    
+- runFlow:
+    when:
+      visible: ${output.t.unfinishedTournament}
+    commands:
+      - runFlow:
+          when:
+            true: ${output.cfg.onUnfinishedTournament == 'continue'}
+          commands:
+            - tapOn: ${output.t.continueTournament}
+      - runFlow:
+          when:
+            true: ${output.cfg.onUnfinishedTournament != 'continue'}
+          commands:
+            - tapOn: ${output.t.newTournament}
+# Step 1 - name and team count (skipped when continuing)
+- runFlow:
+    when:
+      visible: ${output.t.tournamentNameLabel}
+    commands:
+      - tapOn:
+          id: tournament-setup-name
+      - eraseText: 40
+      - inputText: ${output.cfg.tournamentName}
+      - hideKeyboard
+      - assertVisible: ${output.cfg.tournamentName}
+      - tapOn:
+          id: team-count-4
+      - assertVisible:
+          id: team-count-4
+          checked: true
+      - tapOn:
+          id: tournament-setup-next
+      # Step 2 - team names, by id: team-name-1..4, team-names-create (maestro hierarchy 2026-12-29)
+      - extendedWaitUntil:
+          visible:
+            id: team-names-screen
+          timeout: 10000
+      - runFlow:
+          file: ../game/type_field.yaml
+          env:
+            FIELD_ID: team-name-1
+            VALUE: ${output.cfg.t1}
+      - runFlow:
+          file: ../game/type_field.yaml
+          env:
+            FIELD_ID: team-name-2
+            VALUE: ${output.cfg.t2}
+      - runFlow:
+          file: ../game/type_field.yaml
+          env:
+            FIELD_ID: team-name-3
+            VALUE: ${output.cfg.t3}
+      - runFlow:
+          file: ../game/type_field.yaml
+          env:
+            FIELD_ID: team-name-4
+            VALUE: ${output.cfg.t4}
+      - tapOn:
+          id: team-names-create
+      # If the app refused, say why here instead of timing out on the bracket
+      - assertNotVisible:
+          id: "team-name-\\d-error"
+- extendedWaitUntil:
+    visible: ${output.t.startMatch}
+    timeout: 15000
+- assertVisible: ${output.t.champion}

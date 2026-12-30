@@ -1,0 +1,16 @@
+appId: com.intcore.walakelma
+name: "UAU-002 - Delete account shows the warning; Cancel keeps the account"
+tags:
+  - regression
+  - account
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/navigation/open_my_account.yaml
+
+- scrollUntilVisible: { element: "${output.t.deleteAccount}" }
+- tapOn: ${output.t.deleteAccount}
+- assertVisible: ${output.t.deleteAccountTitle}
+- assertVisible: ${output.t.deleteForever}
+- tapOn: ${output.t.cancel}
+- assertVisible: ${output.t.myAccount}
+- runFlow: ../../subflows/navigation/go_home.yaml

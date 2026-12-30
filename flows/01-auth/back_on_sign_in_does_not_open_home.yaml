@@ -1,0 +1,29 @@
+appId: com.intcore.walakelma
+name: "UAU-001 - Android Back on the sign-in screen never opens Home"
+tags:
+  - regression
+  - auth
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- runFlow: ../../subflows/navigation/open_my_account.yaml
+- scrollUntilVisible:
+    element: ${output.t.logout}
+- tapOn: ${output.t.logout}
+# a confirmation may follow, with a second "تسجيل الخروج" button
+- runFlow:
+    when:
+      visible: { text: "${output.t.logout}", index: 1 }
+    commands:
+      - tapOn: { text: "${output.t.logout}", index: 1 }
+- extendedWaitUntil:
+    visible: ${output.t.google}
+    timeout: 15000
+
+- back
+- launchApp
+- extendedWaitUntil:
+    visible: ${output.t.google}
+    timeout: 15000
+- assertNotVisible: ${output.t.balance}
+- runFlow: ../../subflows/auth/sign_in_google.yaml

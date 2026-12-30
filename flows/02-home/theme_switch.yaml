@@ -1,0 +1,18 @@
+
+appId: com.intcore.walakelma
+name: "GEN-001 - Light/dark switch changes the theme and survives a restart"
+tags:
+  - regression
+  - home
+  - visual
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- runFlow: { file: ../../subflows/navigation/set_theme.yaml, env: { THEME: dark } }
+- takeScreenshot: home-dark
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: "${output.t.balance}", timeout: 20000 }
+- takeScreenshot: home-dark-after-restart
+- runFlow: { file: ../../subflows/navigation/set_theme.yaml, env: { THEME: light } }
+- takeScreenshot: home-light

@@ -1,0 +1,20 @@
+appId: com.intcore.walakelma
+name: "GMP-002..005 - QR screen -> countdown -> answer -> award, back on the board"
+tags:
+  - smoke
+  - gameplay
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/game/start_new_game.yaml
+
+- runFlow: { file: ../../subflows/game/open_tile.yaml, env: { VALUE: "200" } }
+- assertVisible: '(?s).*هذا السؤال لفريق.*'
+- assertVisible: ${output.t.start}
+- takeScreenshot: qr-screen
+- runFlow: ../../subflows/game/start_countdown.yaml
+- assertVisible: ${output.t.showAnswer}
+- assertNotVisible: ${output.t.steal}         # steal shows only at 00:00
+- runFlow: { file: ../../subflows/game/reveal_and_award.yaml, env: { AWARD: "${output.cfg.team1}" } }
+- assertVisible: ${output.t.turnBadge}
+- takeScreenshot: board-after-first-award
+- runFlow: ../../subflows/game/leave_game.yaml

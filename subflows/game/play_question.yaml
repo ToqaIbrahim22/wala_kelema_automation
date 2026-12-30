@@ -1,0 +1,7 @@
+# One full question: open tile -> start -> reveal -> award.
+# env: VALUE (200|400|600|1000), AWARD (team name | team1 | team2 | nobody)
+appId: com.intcore.walakelma
+---
+- runFlow: open_tile.yaml
+- runFlow: start_countdown.yaml
+- runFlow: reveal_and_award.yaml

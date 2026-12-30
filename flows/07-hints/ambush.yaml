@@ -1,0 +1,28 @@
+appId: com.intcore.walakelma
+name: "HNT-004 - Ambush moves the question to the other team with a 'كمين' tag and no hints"
+tags:
+  - regression
+  - hints
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/game/start_new_game.yaml
+
+# team 1 plays first; one question hands the turn to team 2
+- runFlow: { file: ../../subflows/game/play_question.yaml, env: { VALUE: "200", AWARD: nobody } }
+
+- runFlow: { file: ../../subflows/game/open_tile.yaml, env: { VALUE: "400" } }
+- runFlow: ../../subflows/game/start_countdown.yaml
+- tapOn: ${output.t.hintAmbush}
+- extendedWaitUntil: { visible: "${output.t.scanToReveal}", timeout: 10000 }
+- assertVisible: ${output.t.ambushTag}
+- assertVisible: '(?s).*هذا السؤال لفريق.*${output.cfg.team1}.*'
+- assertNotVisible: ${output.t.hintRetry}
+- assertNotVisible: ${output.t.hintDouble}
+- runFlow: ../../subflows/game/start_countdown.yaml
+- tapOn: ${output.t.showAnswer}
+- tapOn: ${output.t.next}
+- extendedWaitUntil: { visible: "${output.t.whoAnswered}", timeout: 10000 }
+- assertVisible: ${output.cfg.team1}
+- assertNotVisible: ${output.cfg.team2}                     # only the other team and 'محد جاوب'
+- tapOn: ${output.t.nobody}
+- runFlow: ../../subflows/game/leave_game.yaml

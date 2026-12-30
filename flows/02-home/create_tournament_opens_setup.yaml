@@ -1,0 +1,16 @@
+
+appId: com.intcore.walakelma
+name: "HOM-001 AC2 - Create tournament opens the tournament setup, not 'Coming soon'"
+tags:
+  - regression
+  - home
+  - tournament
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- tapOn: ${output.t.createTournament}
+- assertNotVisible: ${output.t.comingSoon}
+- extendedWaitUntil:
+    visible: ${output.t.tournamentNameLabel + '|' + output.t.unfinishedTournament}
+    timeout: 10000
+- runFlow: ../../subflows/navigation/go_home.yaml

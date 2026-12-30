@@ -1,0 +1,34 @@
+# Ticks hints for one team on the setup screen, by the app's ids (team1-hints-<key>, team2-hints-<key>).
+# Keys: retry, change_question, ambush, extra_time, double_points
+# Team 1: retry + change_question (+ extra_time when hintsPerTeam is 3)
+# Team 2: ambush + double_points  (+ extra_time when hintsPerTeam is 3)
+# So every hint is in play across the two teams.
+# env: TEAM_INDEX = 0 (team 1) | 1 (team 2)
+appId: com.intcore.walakelma
+---
+- runFlow:
+    when:
+      true: ${TEAM_INDEX == 0}
+    commands:
+      - scrollUntilVisible: { element: { id: "team1-hints-retry" }, direction: DOWN }
+      - tapOn: { id: "team1-hints-retry" }
+      - tapOn: { id: "team1-hints-change_question" }
+      - runFlow:
+          when:
+            true: ${output.cfg.hintsPerTeam == 3}
+          commands:
+            - tapOn: { id: "team1-hints-extra_time" }
+      - assertVisible: { id: "team1-hints-counter", text: "${output.cfg.hintsPerTeam}\\s*/\\s*${output.cfg.hintsPerTeam}" }
+- runFlow:
+    when:
+      true: ${TEAM_INDEX == 1}
+    commands:
+      - scrollUntilVisible: { element: { id: "team2-hints-ambush" }, direction: DOWN }
+      - tapOn: { id: "team2-hints-ambush" }
+      - tapOn: { id: "team2-hints-double_points" }
+      - runFlow:
+          when:
+            true: ${output.cfg.hintsPerTeam == 3}
+          commands:
+            - tapOn: { id: "team2-hints-extra_time" }
+      - assertVisible: { id: "team2-hints-counter", text: "${output.cfg.hintsPerTeam}\\s*/\\s*${output.cfg.hintsPerTeam}" }

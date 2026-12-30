@@ -1,0 +1,12 @@
+appId: com.intcore.walakelma
+name: "GMP-005 - 'محد جاوب' gives no points and returns to the board"
+tags:
+  - regression
+  - gameplay
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/game/start_new_game.yaml
+
+- runFlow: { file: ../../subflows/game/play_question.yaml, env: { VALUE: "400", AWARD: nobody } }
+- assertVisible: ${output.t.turnBadge}
+- runFlow: ../../subflows/game/leave_game.yaml

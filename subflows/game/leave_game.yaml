@@ -1,0 +1,11 @@
+# Board -> Back -> leave dialog -> "خروج" -> Home
+appId: com.intcore.walakelma
+---
+- back
+- extendedWaitUntil:
+    visible: ${output.t.leaveTitle}
+    timeout: 5000
+- tapOn: ${output.t.leave}
+- extendedWaitUntil:
+    visible: ${output.t.balance}
+    timeout: 10000

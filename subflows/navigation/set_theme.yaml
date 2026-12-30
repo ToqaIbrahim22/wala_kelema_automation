@@ -1,0 +1,14 @@
+# env: THEME = light | dark
+appId: com.intcore.walakelma
+---
+- runFlow:
+    when:
+      true: ${THEME == 'light'}
+    commands:
+      - tapOn: ${output.t.themeLight}
+- runFlow:
+    when:
+      true: ${THEME == 'dark'}
+    commands:
+      - tapOn: ${output.t.themeDark}
+- waitForAnimationToEnd

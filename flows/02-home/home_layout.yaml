@@ -1,0 +1,15 @@
+appId: com.intcore.walakelma
+name: "HOM-001 - Home shows theme switch, balance, account icon and the 3 actions"
+tags:
+  - smoke
+  - home
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- assertVisible: ${output.t.themeLight}
+- assertVisible: ${output.t.themeDark}
+- assertVisible: ${output.t.balance}
+- assertVisible: ${output.t.newGame}
+- assertVisible: ${output.t.createTournament}
+- assertVisible: ${output.t.buyGames}
+- takeScreenshot: home

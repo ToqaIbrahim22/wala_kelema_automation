@@ -1,0 +1,13 @@
+appId: com.intcore.walakelma
+name: "STR-003 - Store -> My games shows balance and purchases"
+tags:
+  - regression
+  - store
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/navigation/open_store.yaml
+
+- tapOn: ${output.t.myGames}
+- extendedWaitUntil: { visible: "${output.t.buyMore}", timeout: 10000 }
+- assertVisible: ${output.t.myPurchases + '|' + output.t.noPurchases}
+- runFlow: ../../subflows/navigation/go_home.yaml

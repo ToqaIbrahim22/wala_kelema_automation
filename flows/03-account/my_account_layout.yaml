@@ -1,0 +1,17 @@
+appId: com.intcore.walakelma
+name: "UAU-002 - My account shows name card, games link, support and account actions"
+tags:
+  - smoke
+  - account
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/navigation/open_my_account.yaml
+
+- assertVisible: ${output.t.edit}
+- assertVisible: ${output.t.myGamesAndPurchases}
+- assertVisible: ${output.t.privacy}
+- assertVisible: ${output.t.terms}
+- assertVisible: ${output.t.contact}
+- scrollUntilVisible: { element: "${output.t.deleteAccount}" }
+- assertVisible: ${output.t.logout}
+- runFlow: ../../subflows/navigation/go_home.yaml

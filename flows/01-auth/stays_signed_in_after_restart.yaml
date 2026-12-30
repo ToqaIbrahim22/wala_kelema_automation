@@ -1,0 +1,14 @@
+appId: com.intcore.walakelma
+name: "UAU-001 - Closing and reopening the app goes straight to Home"
+tags:
+  - smoke
+  - auth
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ${output.t.balance}
+    timeout: 20000
+- assertNotVisible: ${output.t.google}

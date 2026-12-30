@@ -1,0 +1,21 @@
+
+appId: com.intcore.walakelma
+name: "STR-001 - Store lists packages with prices; Buy now is enabled only after picking one"
+tags:
+  - smoke
+  - store
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/navigation/open_store.yaml
+
+- assertVisible: '(?s).*\$\d+\.\d{2}.*'
+- assertVisible: ${output.t.buyNow}
+- assertVisible:
+    text: ${output.t.buyNow}
+    enabled: false
+- tapOn: ${output.cfg.packageName}
+- assertVisible:
+    text: ${output.t.buyNow}
+    enabled: true
+- takeScreenshot: store-package-selected
+- runFlow: ../../subflows/navigation/go_home.yaml

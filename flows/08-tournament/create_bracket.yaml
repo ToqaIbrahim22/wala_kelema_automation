@@ -1,0 +1,16 @@
+appId: com.intcore.walakelma
+name: "TRN-002 - Creating a 4-team tournament shows the bracket with the next match"
+tags:
+  - smoke
+  - tournament
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/tournament/create_tournament.yaml
+
+- assertVisible: ${output.t.semiFinal}
+- assertVisible: ${output.t.final}
+- assertVisible: ${output.t.champion}
+- assertVisible: '(?s).*المباراة التالية.*'
+- assertVisible: ${output.cfg.tournamentName}
+- takeScreenshot: bracket
+- runFlow: ../../subflows/navigation/go_home.yaml

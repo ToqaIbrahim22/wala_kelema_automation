@@ -1,0 +1,23 @@
+appId: com.intcore.walakelma
+name: "HOM-001 - Each Home action opens its screen; Back returns with the same balance"
+tags:
+  - regression
+  - home
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- copyTextFrom: ${output.t.balance}
+- evalScript: ${output.balanceBefore = maestro.copiedText}
+- runFlow: ../../subflows/navigation/open_store.yaml
+- back
+- assertVisible: ${output.balanceBefore}
+- runFlow: ../../subflows/navigation/open_my_account.yaml
+- back
+- assertVisible: ${output.balanceBefore}
+- tapOn: ${output.t.newGame}
+- runFlow:
+    when: { visible: "${output.t.unfinishedGame}" }
+    commands:
+      - tapOn: ${output.t.cancel}
+- back
+- assertVisible: ${output.balanceBefore}

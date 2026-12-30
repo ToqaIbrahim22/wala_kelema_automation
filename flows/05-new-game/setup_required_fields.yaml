@@ -1,0 +1,26 @@
+appId: com.intcore.walakelma
+name: "NGM-003 - Empty game and team names show the required messages"
+tags:
+  - regression
+  - new-game
+  - negative
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- tapOn: ${output.t.newGame}
+- runFlow:
+    when: { visible: "${output.t.unfinishedGame}" }
+    commands:
+      - tapOn: ${output.t.startNewGame}
+
+- tapOn: { text: "${output.t.packageRow}", index: 0 }
+- extendedWaitUntil: { visible: "${output.t.categoriesTitle}", timeout: 10000 }
+
+- runFlow: ../../subflows/game/pick_categories.yaml
+- extendedWaitUntil: { visible: "${output.t.setupTitle}", timeout: 10000 }
+
+- scrollUntilVisible: { element: "${output.t.next}" }
+- tapOn: ${output.t.next}
+- assertVisible: ${output.t.gameNameRequired + '|' + output.t.teamNameRequired}
+- assertNotVisible: ${output.t.turnBadge}
+- runFlow: ../../subflows/navigation/go_home.yaml

@@ -1,0 +1,18 @@
+appId: com.intcore.walakelma
+name: "GMP-006 - Back on the board asks to leave; 'متابعة اللعب' stays, 'خروج' goes Home"
+tags:
+  - regression
+  - gameplay
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/game/start_new_game.yaml
+
+- back
+- assertVisible: ${output.t.leaveTitle}
+- tapOn: ${output.t.keepPlaying}
+- assertVisible: ${output.t.turnBadge}
+- runFlow: ../../subflows/game/leave_game.yaml
+
+- tapOn: ${output.t.newGame}
+- assertNotVisible: ${output.t.unfinishedGame}   # a left game is finished, not resumable
+- back

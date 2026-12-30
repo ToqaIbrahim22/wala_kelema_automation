@@ -1,0 +1,18 @@
+# Uses one game from a package.
+appId: com.intcore.walakelma
+name: "TRN-003/004 - Play the first semi-final; the winner moves to the final"
+tags:
+  - long
+  - tournament
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/tournament/create_tournament.yaml
+- runFlow: ../../subflows/tournament/play_match.yaml
+
+- assertVisible: ${output.t.qualified}
+- assertVisible: '(?s).*يتم تحديث جدول البطولة تلقائيًا.*'
+- takeScreenshot: match-result
+- tapOn: ${output.t.viewBracket}
+- extendedWaitUntil: { visible: "${output.t.startMatch}", timeout: 10000 }
+- takeScreenshot: bracket-after-match-1
+- runFlow: ../../subflows/navigation/go_home.yaml

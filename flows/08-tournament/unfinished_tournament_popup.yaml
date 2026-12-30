@@ -1,0 +1,18 @@
+appId: com.intcore.walakelma
+name: "TRN-001 - An unfinished tournament is offered again; continue opens its bracket"
+tags:
+  - regression
+  - tournament
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/tournament/create_tournament.yaml
+
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: "${output.t.balance}", timeout: 20000 }
+- tapOn: ${output.t.createTournament}
+- extendedWaitUntil: { visible: "${output.t.unfinishedTournament}", timeout: 10000 }
+- tapOn: ${output.t.continueTournament}
+- extendedWaitUntil: { visible: "${output.t.startMatch}", timeout: 10000 }
+- assertVisible: ${output.cfg.tournamentName}
+- runFlow: ../../subflows/navigation/go_home.yaml

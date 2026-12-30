@@ -1,0 +1,33 @@
+
+appId: com.intcore.walakelma
+---
+- repeat:
+    while:
+      visible: ${output.t.turnBadge}
+    times: 30
+    commands:
+      - runFlow:
+          when:
+            visible: { id: "tile-\\d+", text: "(?s).*\\s200", enabled: true }
+          file: play_question.yaml
+          env: { VALUE: "200", AWARD: "${AWARD_A}" }
+      - runFlow:
+          when:
+            visible: { id: "tile-\\d+", text: "(?s).*\\s400", enabled: true }
+          file: play_question.yaml
+          env: { VALUE: "400", AWARD: "${AWARD_B}" }
+      - runFlow:
+          when:
+            visible: { id: "tile-\\d+", text: "(?s).*\\s600", enabled: true }
+          file: play_question.yaml
+          env: { VALUE: "600", AWARD: "${AWARD_A}" }
+      - runFlow:
+          when:
+            visible: { id: "tile-\\d+", text: "(?s).*\\s1000", enabled: true }
+          file: play_question.yaml
+          env: { VALUE: "1000", AWARD: "${AWARD_B}" }
+# The board (id game-board-screen) is gone: the result or a tournament screen shows.
+- extendedWaitUntil:
+    notVisible:
+      id: game-board-screen
+    timeout: 15000

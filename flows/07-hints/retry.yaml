@@ -1,0 +1,22 @@
+# TODO(calibrate): the HNT-002 run found unusable hints are NOT shown as disabled (they look active).
+# If the enabled:false asserts fail for that reason, that is the known finding, not a script fault.
+appId: com.intcore.walakelma
+name: "HNT-002 - Retry is usable only at 00:00 and restarts the countdown"
+tags:
+  - regression
+  - hints
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/game/start_new_game.yaml
+
+- runFlow: { file: ../../subflows/game/open_tile.yaml, env: { VALUE: "200" } }
+- assertVisible: { text: "${output.t.hintRetry}", enabled: false }      # not on the QR screen
+- runFlow: ../../subflows/game/start_countdown.yaml
+- assertVisible: { text: "${output.t.hintRetry}", enabled: false }      # not while the timer runs
+- extendedWaitUntil: { visible: "${output.t.timeUp}", timeout: 120000 }
+- tapOn: ${output.t.hintRetry}
+- assertNotVisible: ${output.t.timeUp}
+- assertVisible: ${output.t.answering}
+- assertVisible: { text: "${output.t.hintRetry}", enabled: false }      # used once
+- runFlow: { file: ../../subflows/game/reveal_and_award.yaml, env: { AWARD: "${output.cfg.team1}" } }
+- runFlow: ../../subflows/game/leave_game.yaml

@@ -1,0 +1,26 @@
+
+appId: com.intcore.walakelma
+name: "TRN-003..007 - Play all 3 matches to the champion screen"
+tags:
+  - long
+  - tournament
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/tournament/create_tournament.yaml
+
+- repeat:
+    times: 3
+    while:
+      notVisible: ${output.t.championsLabel}
+    commands:
+      - runFlow:
+          when: { visible: "${output.t.nextMatch}" }
+          commands:
+            - tapOn: ${output.t.nextMatch}
+      - runFlow: ../../subflows/tournament/play_match.yaml
+- extendedWaitUntil: { visible: "${output.t.championsLabel}", timeout: 15000 }
+- takeScreenshot: champion
+- tapOn: ${output.t.newTournamentBtn}
+- assertNotVisible: ${output.t.unfinishedTournament}   # a finished tournament is not offered again
+- extendedWaitUntil: { visible: "${output.t.tournamentNameLabel}", timeout: 10000 }
+- runFlow: ../../subflows/navigation/go_home.yaml

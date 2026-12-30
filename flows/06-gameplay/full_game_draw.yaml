@@ -1,0 +1,18 @@
+
+appId: com.intcore.walakelma
+name: "GMP-007 - Nobody answers every question; the result is a draw"
+tags:
+  - long
+  - gameplay
+  - edge
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/game/start_new_game.yaml
+
+- runFlow: { file: ../../subflows/game/play_full_game.yaml, env: { AWARD_A: nobody, AWARD_B: nobody } }
+- assertVisible: { id: "result-screen" }
+- assertVisible: { id: "result-title", text: "(?s).*تعادل.*" }
+- takeScreenshot: result-draw
+- tapOn: { id: "result-play-again" }
+- extendedWaitUntil: { visible: "${output.t.step1Title + '|' + output.t.categoriesTitle + '|' + output.t.setupTitle}", timeout: 10000 }
+- runFlow: ../../subflows/navigation/go_home.yaml

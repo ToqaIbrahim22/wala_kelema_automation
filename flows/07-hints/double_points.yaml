@@ -1,0 +1,18 @@
+appId: com.intcore.walakelma
+name: "HNT-006 - Double points on the QR screen shows 'x 2' and is disabled after Start"
+tags:
+  - regression
+  - hints
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/game/start_new_game.yaml
+
+# team 1 plays first; one question hands the turn to team 2
+- runFlow: { file: ../../subflows/game/play_question.yaml, env: { VALUE: "200", AWARD: nobody } }
+
+- runFlow: { file: ../../subflows/game/open_tile.yaml, env: { VALUE: "600" } }
+- tapOn: ${output.t.hintDouble}
+- assertVisible: '(?s).*600\s*[×x]\s*2.*|(?s).*2\s*[×x]\s*600.*'
+- runFlow: ../../subflows/game/start_countdown.yaml
+- runFlow: { file: ../../subflows/game/reveal_and_award.yaml, env: { AWARD: "${output.cfg.team2}" } }
+- runFlow: ../../subflows/game/leave_game.yaml

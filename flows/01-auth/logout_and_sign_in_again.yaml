@@ -1,0 +1,27 @@
+# Needs googleAccount (common/config.js) added on the phone.
+appId: com.intcore.walakelma
+name: "UAU-002 - Log out, then sign in again with the same Google account"
+tags:
+  - regression
+  - auth
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- runFlow: ../../subflows/navigation/open_my_account.yaml
+- scrollUntilVisible:
+    element: ${output.t.logout}
+- tapOn: ${output.t.logout}
+# a confirmation may follow, with a second "تسجيل الخروج" button
+- runFlow:
+    when:
+      visible: { text: "${output.t.logout}", index: 1 }
+    commands:
+      - tapOn: { text: "${output.t.logout}", index: 1 }
+- extendedWaitUntil:
+    visible: ${output.t.google}
+    timeout: 15000
+
+- assertVisible: ${output.t.apple}
+- assertNotVisible: ${output.t.balance}
+- runFlow: ../../subflows/auth/sign_in_google.yaml
+- assertVisible: ${output.t.balance}

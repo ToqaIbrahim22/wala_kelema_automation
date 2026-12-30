@@ -1,0 +1,16 @@
+appId: com.intcore.walakelma
+name: "HOM-001 - A quick double tap on Buy games opens one store screen"
+tags:
+  - regression
+  - home
+  - edge
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- tapOn: ${output.t.buyGames}
+- tapOn:
+    text: ${output.t.buyGames}
+    optional: true
+- extendedWaitUntil: { visible: "${output.t.currentBalance}", timeout: 10000 }
+- back
+- assertVisible: ${output.t.balance}

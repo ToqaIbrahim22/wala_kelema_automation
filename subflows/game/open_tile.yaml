@@ -1,0 +1,16 @@
+# Board -> opens the first UNUSED tile with the given points -> QR screen.
+# env: VALUE = 200 | 400 | 600 | 1000
+# Tiles are buttons with ids tile-<n> (read with `maestro hierarchy` 2026-12-29):
+#   unused tile: enabled, label "<category> <points>"
+#   used tile:   disabled, label "<category> <points>، <used note>"
+# The "200" text inside a used tile is still enabled, so match the button itself:
+# its id, a label that ENDS with the points, and enabled.
+appId: com.intcore.walakelma
+---
+- tapOn:
+    id: "tile-\\d+"
+    text: "(?s).*\\s${VALUE}"
+    enabled: true
+- extendedWaitUntil:
+    visible: ${output.t.scanToReveal}
+    timeout: 10000

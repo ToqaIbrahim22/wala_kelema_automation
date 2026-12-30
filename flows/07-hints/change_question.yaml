@@ -1,0 +1,18 @@
+# The new question itself is on the QR code; compare the before/after QR screenshots or decode them.
+appId: com.intcore.walakelma
+name: "HNT-003 - Change question returns to the QR screen with a new question and full time"
+tags:
+  - regression
+  - hints
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/game/start_new_game.yaml
+
+- runFlow: { file: ../../subflows/game/open_tile.yaml, env: { VALUE: "400" } }
+- runFlow: ../../subflows/game/start_countdown.yaml
+- tapOn: ${output.t.hintChange}
+- extendedWaitUntil: { visible: "${output.t.scanToReveal}", timeout: 10000 }
+- takeScreenshot: after-change-question
+- runFlow: ../../subflows/game/start_countdown.yaml
+- runFlow: { file: ../../subflows/game/reveal_and_award.yaml, env: { AWARD: "${output.cfg.team1}" } }
+- runFlow: ../../subflows/game/leave_game.yaml

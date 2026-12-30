@@ -1,0 +1,8 @@
+# QR screen -> "ابدأ — N ثانية" -> countdown running
+appId: com.intcore.walakelma
+---
+- assertVisible: ${output.t.scanToReveal}
+- tapOn: ${output.t.start}
+- extendedWaitUntil:
+    visible: ${output.t.answering}
+    timeout: 10000

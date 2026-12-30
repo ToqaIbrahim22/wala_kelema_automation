@@ -1,0 +1,17 @@
+appId: com.intcore.walakelma
+name: "GMP-001/007 - Play every tile; the result shows the winner"
+tags:
+  - long
+  - gameplay
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/game/start_new_game.yaml
+
+- runFlow: { file: ../../subflows/game/play_full_game.yaml, env: { AWARD_A: "${output.cfg.team1}", AWARD_B: "${output.cfg.team2}" } }
+# Result screen ids read with `maestro hierarchy` 2026-12-29
+- assertVisible: { id: "result-screen" }
+- assertNotVisible: { id: "result-title", text: "(?s).*تعادل.*" }
+- assertVisible: { id: "result-title", text: "(?s).*${output.cfg.team1}.*|(?s).*${output.cfg.team2}.*" }
+- takeScreenshot: result-winner
+- tapOn: { id: "result-home" }
+- assertVisible: ${output.t.balance}

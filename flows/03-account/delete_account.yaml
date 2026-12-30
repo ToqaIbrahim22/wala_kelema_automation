@@ -1,0 +1,15 @@
+# DESTRUCTIVE: deletes the signed-in account and its packages. Excluded by default.
+# Run only with a throwaway googleAccount:  .\scripts\run.ps1 -Flow flows/03-account/delete_account.yaml
+appId: com.intcore.walakelma
+name: "UAU-002 - Delete account forever, then the sign-in screen shows"
+tags:
+  - destructive
+  - account
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/navigation/open_my_account.yaml
+
+- scrollUntilVisible: { element: "${output.t.deleteAccount}" }
+- tapOn: ${output.t.deleteAccount}
+- tapOn: ${output.t.deleteForever}
+- extendedWaitUntil: { visible: "${output.t.google}", timeout: 20000 }

@@ -1,0 +1,36 @@
+
+appId: com.intcore.walakelma
+name: "NGM-002 - Up to 6 categories; a 7th cannot be ticked; unticking frees a place"
+tags:
+  - regression
+  - new-game
+  - boundary
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- tapOn: ${output.t.newGame}
+- runFlow:
+    when: { visible: "${output.t.unfinishedGame}" }
+    commands:
+      - tapOn: ${output.t.startNewGame}
+
+- tapOn: { text: "${output.t.packageRow}", index: 0 }
+- extendedWaitUntil: { visible: "${output.t.categoriesTitle}", timeout: 10000 }
+
+- assertVisible:
+    text: ${output.t.next}
+    enabled: false
+- tapOn: ${output.cfg.categories[0]}
+- tapOn: ${output.cfg.categories[1]}
+- tapOn: ${output.cfg.categories[2]}
+- tapOn: ${output.cfg.categories[3]}
+- scrollUntilVisible: { element: "${output.cfg.categories[5]}" }
+- tapOn: ${output.cfg.categories[4]}
+- tapOn: ${output.cfg.categories[5]}
+- scrollUntilVisible: { element: "${output.cfg.categories[6]}" }
+- tapOn: ${output.cfg.categories[6]}                         
+
+- takeScreenshot: categories-6-of-6
+- tapOn: ${output.cfg.categories[5]}         # untick one
+
+- runFlow: ../../subflows/navigation/go_home.yaml

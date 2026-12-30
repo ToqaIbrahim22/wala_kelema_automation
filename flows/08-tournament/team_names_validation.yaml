@@ -1,0 +1,55 @@
+
+appId: com.intcore.walakelma
+name: "TRN-001 - Empty and duplicate team names block 'إنشاء الجدول'"
+tags:
+  - regression
+  - tournament
+  - negative
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- tapOn: ${output.t.createTournament}
+- runFlow:
+    when: { visible: "${output.t.unfinishedTournament}" }
+    commands:
+      - tapOn: ${output.t.newTournament}
+- extendedWaitUntil: { visible: "${output.t.tournamentNameLabel}", timeout: 10000 }
+
+- tapOn: { id: "tournament-setup-name" }
+- eraseText: 40
+- inputText: ${output.cfg.tournamentName}
+- hideKeyboard
+- tapOn: { id: "team-count-4" }
+- tapOn: { id: "tournament-setup-next" }
+- extendedWaitUntil: { visible: "${output.t.teamNamesTitle}", timeout: 10000 }
+
+# Empty names: Create stays tappable; tapping it must show "اسم الفريق مطلوب" and not create
+- tapOn: { id: "team-names-create" }
+- assertVisible: { id: "team-name-1-error" }
+- assertVisible: { id: "team-name-4-error" }
+- assertVisible: { id: "team-names-screen" }
+- runFlow:
+    file: ../../subflows/game/type_field.yaml
+    env:
+      FIELD_ID: team-name-1
+      VALUE: ${output.cfg.t1}
+- runFlow:
+    file: ../../subflows/game/type_field.yaml
+    env:
+      FIELD_ID: team-name-2
+      VALUE: ${output.cfg.t2}
+# duplicate of team 1 typed directly (type_field skips when the text is already on screen)
+- tapOn: { id: "team-name-3" }
+- eraseText: 40
+- inputText: ${output.cfg.t1}
+- hideKeyboard
+- runFlow:
+    file: ../../subflows/game/type_field.yaml
+    env:
+      FIELD_ID: team-name-4
+      VALUE: ${output.cfg.t4}
+- assertVisible: { id: "team-name-3-error", text: "${output.t.duplicateTeam}" }
+- tapOn: { id: "team-names-create" }
+- assertVisible: { id: "team-names-screen" }          # still on names, no bracket
+- assertNotVisible: ${output.t.startMatch}
+- runFlow: ../../subflows/navigation/go_home.yaml

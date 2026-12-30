@@ -1,0 +1,13 @@
+# Sign in with Google from the sign-in screen.
+# Uses output.cfg.googleAccount - the account must already be added to the phone.
+appId: com.intcore.walakelma
+---
+- tapOn: ${output.t.google}
+# The Google account chooser is a system screen (not the app).
+- extendedWaitUntil:
+    visible: ${output.cfg.googleAccount}
+    timeout: 15000
+- tapOn: ${output.cfg.googleAccount}
+- extendedWaitUntil:
+    visible: ${output.t.balance}
+    timeout: 30000

@@ -1,0 +1,12 @@
+# Maestro workspace config - Wala Kelma (com.intcore.walakelma)
+# Run from this folder:  maestro test .            (uses the filters below)
+#                        maestro test --include-tags smoke .
+flows:
+  - "flows/**"
+excludeTags:
+  - payment        # touches the UAT checkout - run on purpose only
+  - destructive    # deletes the signed-in account
+  - new-account    # needs a fresh Google account on the phone
+  - long           # full games / full tournaments (10+ minutes)
+executionOrder:
+  continueOnFailure: true

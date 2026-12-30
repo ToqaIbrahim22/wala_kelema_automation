@@ -1,0 +1,73 @@
+
+appId: com.intcore.walakelma
+---
+- runFlow:
+    when:
+      visible: ${output.t.startMatch}
+    commands:
+      - tapOn: ${output.t.startMatch}
+
+- extendedWaitUntil:
+    visible: ${output.t.step1Title + '|' + output.t.categoriesTitle + '|' + output.t.setupTitle + '|' + output.t.turnBadge}
+    timeout: 15000
+
+# Step 1 - package (newest first)
+- runFlow:
+    when:
+      visible: ${output.t.packageRow}
+    commands:
+      - tapOn:
+          text: ${output.t.packageRow}
+          index: 0
+      - extendedWaitUntil:
+          visible: ${output.t.categoriesTitle + '|' + output.t.setupTitle}
+          timeout: 10000
+
+# Step 2 - categories (adapts to the package)
+- runFlow:
+    when:
+      visible: ${output.t.categoriesTitle}
+    commands:
+      - runFlow: ../game/pick_categories.yaml
+      - extendedWaitUntil:
+          visible: ${output.t.setupTitle}
+          timeout: 10000
+
+# Step 3 - team names are locked to the match; pick hints and start
+- runFlow:
+    when:
+      visible: ${output.t.setupTitle}
+    commands:
+      - runFlow: { file: ../game/pick_hints.yaml, env: { TEAM_INDEX: 0 } }
+      - runFlow: { file: ../game/pick_hints.yaml, env: { TEAM_INDEX: 1 } }
+      - scrollUntilVisible:
+          element:
+            id: game-setup-next
+          direction: DOWN
+      - tapOn:
+          id: game-setup-next
+      - assertNotVisible: ${output.t.gameNameRequired + '|' + output.t.teamNameRequired}
+- extendedWaitUntil:
+    visible: ${output.t.turnBadge}
+    timeout: 20000
+- runFlow:
+    file: ../game/play_full_game.yaml
+    env: { AWARD_A: team1, AWARD_B: team2 }
+# Tie-break rounds: one question per team until someone leads
+- repeat:
+    while:
+      visible: ${output.t.tieBreak}
+    times: 5
+    commands:
+      - tapOn: ${output.t.next}
+      - runFlow: ../game/start_countdown.yaml
+      - runFlow: { file: ../game/reveal_and_award.yaml, env: { AWARD: team1 } }
+      - runFlow:
+          when:
+            visible: ${output.t.scanToReveal}
+          commands:
+            - runFlow: ../game/start_countdown.yaml
+            - runFlow: { file: ../game/reveal_and_award.yaml, env: { AWARD: nobody } }
+- extendedWaitUntil:
+    visible: ${output.t.qualified + '|' + output.t.championsLabel}
+    timeout: 15000

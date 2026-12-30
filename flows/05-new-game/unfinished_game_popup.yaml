@@ -1,0 +1,20 @@
+appId: com.intcore.walakelma
+name: "GMP-001 - Closing the app mid-game offers 'كمّل اللعبة' on the next New game"
+tags:
+  - regression
+  - new-game
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/game/start_new_game.yaml
+
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: "${output.t.balance}", timeout: 20000 }
+- tapOn: ${output.t.newGame}
+- extendedWaitUntil: { visible: "${output.t.unfinishedGame}", timeout: 10000 }
+- assertVisible: ${output.t.continueGame}
+- assertVisible: ${output.t.startNewGame}
+- tapOn: ${output.t.continueGame}
+- extendedWaitUntil: { visible: "${output.t.turnBadge}", timeout: 15000 }
+- assertVisible: ${output.cfg.team1}
+- runFlow: ../../subflows/game/leave_game.yaml

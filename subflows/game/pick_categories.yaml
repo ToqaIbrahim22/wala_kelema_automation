@@ -1,0 +1,30 @@
+# Step 2 - categories, adapted to the package.
+# Rule (NGM-002): a package of N games holds up to N categories. Categories picked in an
+# earlier game stay saved in the package and come ticked; the rest lock once it is full.
+#  - If any category is already ticked, keep the package's choice and go on.
+#  - If none is ticked, try output.cfg.categories in order until one ticks
+#    (a locked one ignores the tap).
+# Never taps a ticked category, so it never unticks the package's saved choice.
+appId: com.intcore.walakelma
+---
+- extendedWaitUntil:
+    visible: ${output.t.categoriesTitle}
+    timeout: 10000
+- assertNotVisible: ${output.t.categoriesLocked}     # a package with no games left
+- evalScript: ${output.catIdx = 0}
+- repeat:
+    while:
+      visible: ${output.t.noneSelected}
+    times: 8
+    commands:
+      - scrollUntilVisible:
+          element: ${output.cfg.categories[output.catIdx]}
+          direction: DOWN
+          optional: true
+      - tapOn:
+          text: ${output.cfg.categories[output.catIdx]}
+          optional: true
+      - evalScript: ${output.catIdx = output.catIdx + 1}
+- assertNotVisible: ${output.t.noneSelected}
+- takeScreenshot: categories-picked
+- tapOn: ${output.t.next}

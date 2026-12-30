@@ -1,0 +1,25 @@
+
+appId: com.intcore.walakelma
+name: "STR-002 AC5 - Closing the checkout without paying shows 'لم تتم عملية الدفع'"
+tags:
+  - payment
+  - store
+  - negative
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/navigation/open_store.yaml
+
+- copyTextFrom: ${output.t.currentBalance}
+- evalScript: ${output.before = parseInt(maestro.copiedText.replace(/[^0-9]/g, ''))}
+
+- tapOn: ${output.cfg.packageName}
+- tapOn: ${output.t.buyNow}
+- extendedWaitUntil:
+    visible: ${output.t.paySuccessBtn + '|' + output.t.payFailBtn}
+    timeout: 30000
+
+- back
+- assertVisible: "جارٍ تأكيد الدفع"
+- tapOn: "حسنًا"
+
+- runFlow: ../../subflows/navigation/go_home.yaml

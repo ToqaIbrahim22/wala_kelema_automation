@@ -1,0 +1,19 @@
+# Run with googleAccount (common/config.js) set to an account that has never signed in.
+appId: com.intcore.walakelma
+name: "UAU-001 - A new account starts with balance 0 and the empty states"
+tags:
+  - new-account
+  - auth
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- assertVisible: '(?s).*رصيد الألعاب.*\b0\b.*|(?s).*\b0\b.*رصيد الألعاب.*'
+- tapOn: ${output.t.newGame}
+- extendedWaitUntil:
+    visible: ${output.t.categoriesLocked + '|' + output.t.noGames}
+    timeout: 10000
+- back
+- runFlow: ../../subflows/navigation/open_my_account.yaml
+- tapOn: ${output.t.myGamesAndPurchases}
+- assertVisible: ${output.t.noPurchases + '|' + '(?s).*رصيد الألعاب.*'}
+- runFlow: ../../subflows/navigation/go_home.yaml

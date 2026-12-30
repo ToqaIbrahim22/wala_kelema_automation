@@ -1,0 +1,11 @@
+# Opens the app without clearing data and loads the label table.
+# Every flow calls this first.
+appId: com.intcore.walakelma
+---
+- runScript: ../common/strings.js
+- runScript: ../common/config.js
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: ${output.t.balance + '|' + output.t.google}
+    timeout: 20000

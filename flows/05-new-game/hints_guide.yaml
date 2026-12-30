@@ -1,0 +1,31 @@
+appId: com.intcore.walakelma
+name: "NGM-004 - The hints guide lists the 5 hints with their descriptions"
+tags:
+  - regression
+  - new-game
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- tapOn: ${output.t.newGame}
+- runFlow:
+    when: { visible: "${output.t.unfinishedGame}" }
+    commands:
+      - tapOn: ${output.t.startNewGame}
+
+- tapOn: { text: "${output.t.packageRow}", index: 0 }
+- extendedWaitUntil: { visible: "${output.t.categoriesTitle}", timeout: 10000 }
+
+- runFlow: ../../subflows/game/pick_categories.yaml
+- extendedWaitUntil: { visible: "${output.t.setupTitle}", timeout: 10000 }
+
+- tapOn: { text: "(?s).*اختاروا.*", index: 0 }
+- extendedWaitUntil: { visible: "${output.t.hintsGuide}", timeout: 5000 }
+- assertVisible: ${output.t.hintRetry}
+- assertVisible: ${output.t.hintChange}
+- assertVisible: ${output.t.hintAmbush}
+- assertVisible: ${output.t.hintExtraTime}
+- assertVisible: ${output.t.hintDouble}
+- takeScreenshot: hints-guide
+- back
+- assertNotVisible: ${output.t.hintsGuide}
+- runFlow: ../../subflows/navigation/go_home.yaml

@@ -1,0 +1,77 @@
+
+appId: com.intcore.walakelma
+---
+- tapOn: ${output.t.newGame}
+
+# One unfinished game is allowed per account
+- runFlow:
+    when:
+      visible: ${output.t.unfinishedGame}
+    commands:
+      - runFlow:
+          when:
+            true: ${output.cfg.onUnfinishedGame == 'continue'}
+          commands:
+            - tapOn: ${output.t.continueGame}
+      - runFlow:
+          when:
+            true: ${output.cfg.onUnfinishedGame != 'continue'}
+          commands:
+            - tapOn: ${output.t.startNewGame}
+
+# Step 1 - package (newest first). Skipped when continuing.
+- runFlow:
+    when:
+      visible: ${output.t.packageRow}
+    commands:
+      - tapOn:
+          text: ${output.t.packageRow}
+          index: 0
+
+# Step 2 - categories (adapts to the package - see pick_categories.yaml)
+- runFlow:
+    when:
+      visible: ${output.t.categoriesTitle}
+    file: pick_categories.yaml
+
+# Step 3 - names and hints
+- runFlow:
+    when:
+      visible: ${output.t.setupTitle}
+    commands:
+      - runFlow:
+          file: type_field.yaml
+          env:
+            FIELD_ID: game-setup-name
+            VALUE: ${output.cfg.gameName}
+      - runFlow:
+          file: type_field.yaml
+          env:
+            FIELD_ID: game-setup-team1
+            VALUE: ${output.cfg.team1}
+      - runFlow:
+          file: pick_hints.yaml
+          env:
+            TEAM_INDEX: 0
+      - runFlow:
+          file: type_field.yaml
+          env:
+            FIELD_ID: game-setup-team2
+            VALUE: ${output.cfg.team2}
+      - runFlow:
+          file: pick_hints.yaml
+          env:
+            TEAM_INDEX: 1
+      - scrollUntilVisible:
+          element:
+            id: game-setup-next
+          direction: DOWN
+      - tapOn:
+          id: game-setup-next
+      # If the app refused to start, say why here instead of timing out on the board
+      - assertNotVisible: ${output.t.gameNameRequired + '|' + output.t.teamNameRequired}
+
+# Board (landscape)
+- extendedWaitUntil:
+    visible: ${output.t.turnBadge}
+    timeout: 20000

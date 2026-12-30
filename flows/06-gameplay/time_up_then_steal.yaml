@@ -1,0 +1,22 @@
+appId: com.intcore.walakelma
+name: "GMP-008 - At 00:00 'سرقة السؤال' shows; the other team gets a steal question"
+tags:
+  - regression
+  - gameplay
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/game/start_new_game.yaml
+
+- runFlow: { file: ../../subflows/game/open_tile.yaml, env: { VALUE: "200" } }
+- runFlow: ../../subflows/game/start_countdown.yaml
+- extendedWaitUntil:
+    visible: ${output.t.timeUp}
+    timeout: 120000                          # the question time plus margin
+- assertVisible: ${output.t.steal}
+- tapOn: ${output.t.steal}
+- extendedWaitUntil: { visible: "${output.t.stealChance}", timeout: 10000 }
+- assertVisible: ${output.cfg.team2}
+- assertNotVisible: ${output.t.hintRetry}     # no hints during a steal
+- runFlow: ../../subflows/game/start_countdown.yaml
+- runFlow: { file: ../../subflows/game/reveal_and_award.yaml, env: { AWARD: "${output.cfg.team2}" } }
+- runFlow: ../../subflows/game/leave_game.yaml

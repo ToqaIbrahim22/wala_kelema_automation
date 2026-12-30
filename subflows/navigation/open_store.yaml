@@ -1,0 +1,8 @@
+# Home -> Store
+appId: com.intcore.walakelma
+---
+- tapOn: ${output.t.buyGames}
+- extendedWaitUntil:
+    visible: ${output.t.currentBalance}
+    timeout: 10000
+- assertVisible: ${output.t.store}

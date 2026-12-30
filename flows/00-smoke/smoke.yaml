@@ -1,0 +1,20 @@
+# Fast check that the build is alive. Read-only: buys nothing, starts no game.
+appId: com.intcore.walakelma
+name: "Smoke - signed in, Home, Store, My account, New game"
+tags:
+  - smoke
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- assertVisible: ${output.t.newGame}
+- assertVisible: ${output.t.createTournament}
+- assertVisible: ${output.t.buyGames}
+- runFlow: ../../subflows/navigation/open_store.yaml
+- back
+- runFlow: ../../subflows/navigation/open_my_account.yaml
+- back
+- tapOn: ${output.t.newGame}
+- extendedWaitUntil:
+    visible: ${output.t.step1Title + '|' + output.t.unfinishedGame + '|' + output.t.categoriesTitle}
+    timeout: 10000
+- runFlow: ../../subflows/navigation/go_home.yaml

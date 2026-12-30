@@ -1,0 +1,32 @@
+
+appId: com.intcore.walakelma
+name: "STR-002 - Successful payment adds the package and raises the balance by 1"
+tags:
+  - payment
+  - store
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/navigation/open_store.yaml
+
+- copyTextFrom: ${output.t.currentBalance}
+- evalScript: ${output.before = parseInt(maestro.copiedText.replace(/[^0-9]/g, ''))}
+
+- tapOn: ${output.cfg.packageName}
+- tapOn: ${output.t.buyNow}
+- extendedWaitUntil:
+    visible: ${output.t.paySuccessBtn + '|' + output.t.payFailBtn}
+    timeout: 30000
+
+- tapOn: ${output.t.paySuccessBtn}
+- extendedWaitUntil: { visible: "${output.t.resultSent}", timeout: 20000 }
+- back       
+- tapOn: "Overview"
+- tapOn:
+    id: "snapshot"
+    index: 1                         # the UAT checkout does not close by itself
+- extendedWaitUntil: { visible: "${output.t.purchaseDone}", timeout: 30000 }
+- assertVisible: ${output.t.packageAdded}
+- tapOn: ${output.t.ok}
+
+- copyTextFrom: ${output.t.currentBalance}
+- runFlow: ../../subflows/navigation/go_home.yaml

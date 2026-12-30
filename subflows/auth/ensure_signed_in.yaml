@@ -1,0 +1,10 @@
+# Makes sure Home is showing. Signs in with Google only if the sign-in screen shows.
+# Uses output.cfg.googleAccount (common/config.js).
+appId: com.intcore.walakelma
+---
+- runFlow: ../launch.yaml
+- runFlow:
+    when:
+      visible: ${output.t.google}
+    file: sign_in_google.yaml
+- assertVisible: ${output.t.balance}

@@ -1,0 +1,23 @@
+appId: com.intcore.walakelma
+name: "TRN-001 - Next without a team count shows 'اختر عدد الفرق'"
+tags:
+  - regression
+  - tournament
+  - negative
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+
+- tapOn: ${output.t.createTournament}
+- runFlow:
+    when: { visible: "${output.t.unfinishedTournament}" }
+    commands:
+      - tapOn: ${output.t.newTournament}
+- extendedWaitUntil: { visible: "${output.t.tournamentNameLabel}", timeout: 10000 }
+
+- tapOn: { id: "tournament-setup-name" }
+- eraseText: 40
+- hideKeyboard
+- tapOn: { id: "tournament-setup-next" }
+- assertVisible: '(?s).*اختر عدد الفرق.*'
+- assertNotVisible: ${output.t.teamNamesTitle}
+- runFlow: ../../subflows/navigation/go_home.yaml

@@ -1,0 +1,25 @@
+# The contact link may open another app (WhatsApp, mail). Back returns to the app either way.
+appId: com.intcore.walakelma
+name: "UAU-002 - Privacy, Terms and Contact pages open and Back returns"
+tags:
+  - regression
+  - account
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/navigation/open_my_account.yaml
+
+- tapOn: ${output.t.privacy}
+- waitForAnimationToEnd
+- takeScreenshot: privacy
+- back
+- assertVisible: ${output.t.myAccount}
+- tapOn: ${output.t.terms}
+- waitForAnimationToEnd
+- takeScreenshot: terms
+- back
+- assertVisible: ${output.t.myAccount}
+- tapOn: ${output.t.contact}
+- waitForAnimationToEnd
+- takeScreenshot: contact
+- back
+- runFlow: ../../subflows/navigation/go_home.yaml

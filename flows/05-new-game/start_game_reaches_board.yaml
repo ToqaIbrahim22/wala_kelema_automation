@@ -1,0 +1,15 @@
+
+appId: com.intcore.walakelma
+name: "NGM-003 - Valid names and hints start the game on the board"
+tags:
+  - smoke
+  - new-game
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/game/start_new_game.yaml
+
+- assertVisible: ${output.cfg.team1}
+- assertVisible: ${output.cfg.team2}
+- assertVisible: "1000"                 # tiles are on the board
+- takeScreenshot: board
+- runFlow: ../../subflows/game/leave_game.yaml

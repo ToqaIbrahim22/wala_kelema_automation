@@ -1,0 +1,33 @@
+appId: com.intcore.walakelma
+name: "STR-002 - Failed payment shows 'لم تتم عملية الدفع' and adds nothing"
+tags:
+  - payment
+  - store
+  - negative
+---
+- runFlow: ../../subflows/auth/ensure_signed_in.yaml
+- runFlow: ../../subflows/navigation/open_store.yaml
+
+- copyTextFrom: ${output.t.currentBalance}
+- evalScript: ${output.before = parseInt(maestro.copiedText.replace(/[^0-9]/g, ''))}
+
+- tapOn: ${output.cfg.packageName}
+- tapOn: ${output.t.buyNow}
+- extendedWaitUntil:
+    visible: ${output.t.paySuccessBtn + '|' + output.t.payFailBtn}
+    timeout: 30000
+
+- tapOn: ${output.t.payFailBtn}
+- extendedWaitUntil: { visible: "${output.t.resultSent}", timeout: 20000 }
+- back
+- tapOn: "Overview"
+- tapOn:
+    id: "snapshot"
+    index: 1
+
+- extendedWaitUntil: { visible: "${output.t.paymentNotDone}", timeout: 30000 }
+- tapOn: "إغلاق"
+
+- copyTextFrom: ${output.t.currentBalance}
+- assertTrue: ${parseInt(maestro.copiedText.replace(/[^0-9]/g, '')) == output.before + 0}
+- runFlow: ../../subflows/navigation/go_home.yaml

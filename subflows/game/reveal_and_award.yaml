@@ -1,0 +1,52 @@
+# Countdown -> "أظهر الإجابة" -> answer -> "التالي" -> award screen -> board or result.
+# env: AWARD = a team name | team1 | team2 | nobody ("محد جاوب")
+#   team1 / team2 tap by position, for tournaments where the flow does not know which teams play.
+#   TODO(calibrate): positions read from a01-award-screen.png (landscape). Check on the first run.
+appId: com.intcore.walakelma
+---
+# Show answer, by the app's id (read with `maestro hierarchy` 2026-12-29).
+# A tap right after the countdown screen opens can be swallowed (seen 2026-12-29:
+# tap passed, screen stayed on the countdown), so tap again while the button is still there.
+- repeat:
+    while:
+      visible:
+        id: countdown-show-answer
+    times: 3
+    commands:
+      - tapOn:
+          id: countdown-show-answer
+      - waitForAnimationToEnd:
+          timeout: 3000
+- extendedWaitUntil:
+    visible: ${output.t.answerLabel}
+    timeout: 10000
+- tapOn: ${output.t.next}
+- extendedWaitUntil:
+    visible: ${output.t.whoAnswered}
+    timeout: 10000
+- runFlow:
+    when:
+      true: ${AWARD == 'nobody'}
+    commands:
+      - tapOn: ${output.t.nobody}
+- runFlow:
+    when:
+      true: ${AWARD == 'team1'}
+    commands:
+      - tapOn: { point: "65%,67%" }
+- runFlow:
+    when:
+      true: ${AWARD == 'team2'}
+    commands:
+      - tapOn: { point: "35%,67%" }
+- runFlow:
+    when:
+      true: ${AWARD != 'nobody' && AWARD != 'team1' && AWARD != 'team2'}
+    commands:
+      - tapOn: ${AWARD}
+# Wait until the award screen has gone. What comes next depends on where we are:
+# the board, the result screen (id result-screen), or a tournament screen.
+# The calling flow checks which one.
+- extendedWaitUntil:
+    notVisible: ${output.t.whoAnswered}
+    timeout: 15000

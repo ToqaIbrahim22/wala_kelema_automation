@@ -1,0 +1,21 @@
+# Presses Back until Home shows (max 6 presses). Answers the leave-game dialog with "خروج".
+appId: com.intcore.walakelma
+---
+- repeat:
+    while:
+      notVisible: ${output.t.balance}
+    times: 6
+    commands:
+      - runFlow:
+          when:
+            visible: ${output.t.leaveTitle}
+          commands:
+            - tapOn: ${output.t.leave}
+      - runFlow:
+          when:
+            notVisible: ${output.t.balance}
+          commands:
+            - back
+            - waitForAnimationToEnd:
+                timeout: 3000
+- assertVisible: ${output.t.balance}
