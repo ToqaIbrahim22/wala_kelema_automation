@@ -6,8 +6,7 @@ tags:
   - auth
 ---
 - runFlow: ../../subflows/auth/ensure_signed_in.yaml
-
-- assertVisible: '(?s).*رصيد الألعاب.*\b0\b.*|(?s).*\b0\b.*رصيد الألعاب.*'
+ - assertVisible: "رصيد الألعاب 0"
 - tapOn: ${output.t.newGame}
 - extendedWaitUntil:
     visible: ${output.t.categoriesLocked + '|' + output.t.noGames}
